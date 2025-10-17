@@ -1,0 +1,200 @@
+// Data Soal Pilihan Ganda Bahasa Indonesia Kelas 12 (10 Soal)
+const questions = [
+    {
+        question: "Bacalah kutipan teks editorial berikut: 'Pemerintah perlu memperketat pengawasan terhadap impor beras. Langkah ini mendesak mengingat panen raya di beberapa daerah telah dimulai. Jika tidak, petani lokal akan merugi besar.' Apa isu utama yang disoroti dalam kutipan tersebut?",
+        options: ["A. Kenaikan harga beras di pasaran.", "B. Perlunya pengawasan impor untuk melindungi petani.", "C. Dampak panen raya terhadap stok nasional.", "D. Kualitas beras impor yang meragukan."],
+        answer: "B. Perlunya pengawasan impor untuk melindungi petani."
+    },
+    {
+        question: "Cermati kalimat berikut: 'Meskipun sudah berulang kali diingatkan, Andi tetap saja *mencueki* nasihat orang tuanya.' Kata yang bercetak miring merupakan ragam bahasa...",
+        options: ["A. Baku", "B. Nonbaku", "C. Ilmiah", "D. Formal"],
+        answer: "B. Nonbaku"
+    },
+    {
+        question: "Apa fungsi utama dari **Abstrak** dalam sebuah karya ilmiah?",
+        options: ["A. Menyajikan daftar pustaka dan referensi.", "B. Merangkum keseluruhan isi penelitian secara ringkas.", "C. Menjelaskan metode penelitian yang digunakan secara mendalam.", "D. Menyatakan ucapan terima kasih kepada pihak terkait."],
+        answer: "B. Merangkum keseluruhan isi penelitian secara ringkas."
+    },
+    {
+        question: "Pernyataan yang bersifat **fakta** adalah...",
+        options: ["A. Sebaiknya setiap siswa wajib mengikuti kegiatan ekstrakurikuler.", "B. Menurut saya, membaca buku fiksi lebih menyenangkan daripada nonfiksi.", "C. Jakarta adalah ibu kota negara Republik Indonesia.", "D. Makanan cepat saji berpotensi menyebabkan penyakit jika dikonsumsi berlebihan."],
+        answer: "C. Jakarta adalah ibu kota negara Republik Indonesia."
+    },
+    {
+        question: "Jenis **konjungsi** yang menyatakan hubungan perlawanan adalah...",
+        options: ["A. Karena, sebab", "B. Lalu, kemudian", "C. Tetapi, sedangkan", "D. Atau, maupun"],
+        answer: "C. Tetapi, sedangkan"
+    },
+    {
+        question: "Kalimat efektif yang benar secara kaidah adalah...",
+        options: ["A. Bagi semua para hadirin dipersilakan masuk.", "B. Dia tidak suka kopi, tetapi dia suka teh.", "C. Kita harus saling bantu-membantu satu sama lain.", "D. Agar supaya kita lulus, maka harus belajar."],
+        answer: "B. Dia tidak suka kopi, tetapi dia suka teh."
+    },
+    {
+        question: "Yang merupakan ciri-ciri **teks ulasan** adalah...",
+        options: ["A. Bertujuan meyakinkan pembaca untuk melakukan sesuatu.", "B. Berisi tentang laporan hasil observasi secara sistematis.", "C. Memberikan penilaian, interpretasi, dan ringkasan terhadap suatu karya.", "D. Mengandung unsur naratif dengan tokoh, latar, dan alur."],
+        answer: "C. Memberikan penilaian, interpretasi, dan ringkasan terhadap suatu karya."
+    },
+    {
+        question: "Kata serapan dari bahasa Inggris yang baku untuk *'traffic light'* adalah...",
+        options: ["A. Lampu lalulintas", "B. Lampu lalu-lintas", "C. Lampu lalu lintas", "D. Lampu-lalulintas"],
+        answer: "C. Lampu lalu lintas"
+    },
+    {
+        question: "Apa fungsi dari **pendahuluan** dalam sebuah proposal kegiatan?",
+        options: ["A. Menjelaskan rincian anggaran biaya.", "B. Menyajikan latar belakang, tujuan, dan ruang lingkup kegiatan.", "C. Memuat susunan panitia dan jadwal pelaksanaan.", "D. Menyebutkan mitra kerja yang akan diajak kerjasama."],
+        answer: "B. Menyajikan latar belakang, tujuan, dan ruang lingkup kegiatan."
+    },
+    {
+        question: "Jenis paragraf yang ide pokoknya terletak di awal paragraf disebut...",
+        options: ["A. Induktif", "B. Deduktif", "C. Campuran", "D. Deskriptif"],
+        answer: "B. Deduktif"
+    }
+];
+
+// Variabel Global
+let currentQuestionIndex = 0;
+let userAnswers = new Array(questions.length).fill(null); // Menyimpan jawaban pengguna
+const totalQuestions = questions.length;
+
+// Elemen DOM
+const questionCard = document.getElementById('question-card');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const progressText = document.getElementById('progress-text');
+const resultsModal = document.getElementById('results-modal');
+const finalScoreText = document.getElementById('final-score');
+
+// 1. FUNGSI MENAMPILKAN SOAL
+function displayQuestion() {
+    // Memastikan transisi animasi
+    questionCard.style.opacity = 0;
+    questionCard.style.transform = 'translateY(10px)';
+    
+    setTimeout(() => {
+        const q = questions[currentQuestionIndex];
+        let htmlContent = `
+            <p class="question-text">${currentQuestionIndex + 1}. ${q.question}</p>
+            <div class="options-container">
+        `;
+
+        // Loop untuk membuat opsi jawaban
+        q.options.forEach((option, index) => {
+            // Cek apakah opsi ini pernah dipilih sebelumnya oleh pengguna
+            const isSelected = userAnswers[currentQuestionIndex] === option ? 'selected' : '';
+            htmlContent += `
+                <span class="option ${isSelected}" data-option="${option}">${option}</span>
+            `;
+        });
+
+        htmlContent += `</div>`;
+        questionCard.innerHTML = htmlContent;
+
+        // Tambahkan event listener ke setiap opsi
+        document.querySelectorAll('.option').forEach(optionElement => {
+            optionElement.addEventListener('click', handleOptionClick);
+        });
+
+        // Update teks progres (Soal X dari Y)
+        progressText.textContent = `Soal ${currentQuestionIndex + 1} dari ${totalQuestions}`;
+
+        // Update status tombol navigasi
+        updateNavigationButtons();
+
+        // Tampilkan soal dengan animasi transisi
+        questionCard.style.opacity = 1;
+        questionCard.style.transform = 'translateY(0)';
+        
+    }, 200); // Penundaan agar animasi terlihat
+}
+
+// 2. FUNGSI MENANGANI PILIHAN JAWABAN
+function handleOptionClick(event) {
+    const selectedOption = event.target;
+    const optionValue = selectedOption.getAttribute('data-option');
+    const optionsContainer = selectedOption.closest('.options-container');
+
+    // Hapus class 'selected' dari semua opsi di soal ini
+    optionsContainer.querySelectorAll('.option').forEach(opt => {
+        opt.classList.remove('selected');
+    });
+
+    // Tambahkan class 'selected' ke opsi yang baru dipilih
+    selectedOption.classList.add('selected');
+
+    // Simpan jawaban pengguna
+    userAnswers[currentQuestionIndex] = optionValue;
+    
+    // Aktifkan tombol 'Selanjutnya' setelah memilih, kecuali di soal terakhir
+    if (currentQuestionIndex < totalQuestions - 1) {
+        nextBtn.disabled = false;
+    }
+}
+
+// 3. FUNGSI MENGHITUNG DAN MENAMPILKAN SKOR
+function calculateScore() {
+    let score = 0;
+    for (let i = 0; i < totalQuestions; i++) {
+        // Bandingkan jawaban pengguna dengan kunci jawaban
+        if (userAnswers[i] === questions[i].answer) {
+            score++;
+        }
+    }
+    return score;
+}
+
+// 4. FUNGSI UNTUK MENAMPILKAN MODAL HASIL AKHIR
+function showResults() {
+    const score = calculateScore();
+    finalScoreText.textContent = `Skor Anda: ${score} dari ${totalQuestions}`;
+    resultsModal.style.display = 'flex'; // Tampilkan modal
+}
+
+// 5. FUNGSI MENGUPDATE TOMBOL NAVIGASI
+function updateNavigationButtons() {
+    // Tombol 'Sebelumnya' dinonaktifkan di soal pertama
+    prevBtn.disabled = currentQuestionIndex === 0;
+
+    // Tombol 'Selanjutnya'
+    if (currentQuestionIndex === totalQuestions - 1) {
+        nextBtn.textContent = 'Selesai & Lihat Hasil';
+        // Aktifkan tombol 'Selesai' hanya jika sudah memilih jawaban
+        if (!userAnswers[currentQuestionIndex]) {
+            nextBtn.disabled = true;
+        } else {
+            nextBtn.disabled = false;
+        }
+    } else {
+        nextBtn.textContent = 'Selanjutnya \u25b8';
+        // Nonaktifkan tombol 'Selanjutnya' jika pengguna belum memilih jawaban
+        nextBtn.disabled = !userAnswers[currentQuestionIndex];
+    }
+}
+
+// 6. EVENT LISTENER UNTUK TOMBOL NAVIGASI
+
+// Tombol 'Selanjutnya'
+nextBtn.addEventListener('click', () => {
+    // Jika tombol berteks 'Selesai & Lihat Hasil', tampilkan skor
+    if (currentQuestionIndex === totalQuestions - 1) {
+        showResults();
+        return;
+    }
+
+    // Pindah ke soal berikutnya
+    if (currentQuestionIndex < totalQuestions - 1) {
+        currentQuestionIndex++;
+        displayQuestion();
+    }
+});
+
+// Tombol 'Sebelumnya'
+prevBtn.addEventListener('click', () => {
+    if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        displayQuestion();
+    }
+});
+
+// Inisialisasi Kuis saat halaman dimuat
+document.addEventListener('DOMContentLoaded', displayQuestion);
